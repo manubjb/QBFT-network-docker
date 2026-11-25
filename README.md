@@ -31,7 +31,7 @@ Este projeto não representa uma rede de produção. Chaves privadas, dados gera
 
 Este repositório apoia a pesquisa sobre auditabilidade pseudonimizada em blockchain para eventos acadêmicos, no contexto do QRCheck.
 
-Os experimentos reportados na pesquisa foram conduzidos em uma topologia containerizada com Docker. Antes dessa versão, houve uma etapa exploratória inicial com instalação local, sem contêineres, usada apenas para validar o funcionamento do consenso. A versão mantida neste repositório corresponde à topologia dockerizada utilizada para execução controlada da rede e avaliação de desempenho.
+Os experimentos de desempenho reportados na pesquisa foram conduzidos em uma topologia containerizada com Docker. Antes dessa versão, houve uma etapa exploratória, com a rede nativa, sem contêineres (topologia exploratória, repositório [manubjb/QBFT-Network](https://github.com/manubjb/QBFT-Network)), onde foi feita a validação funcional com os 1.861 check-ins reais da JACITEC 2025. A versão mantida neste repositório corresponde à topologia dockerizada utilizada para execução controlada da rede e avaliação de desempenho.
 
 A rede é composta por quatro nós validadores Besu executando consenso QBFT e por um `rpcnode`, que atua como ponto de entrada RPC HTTP e WebSocket para ferramentas externas. O `rpcnode` participa da rede P2P, mas não valida blocos. Os validadores compõem a malha P2P responsável pelo consenso.
 
@@ -67,9 +67,6 @@ chmod +x scripts/generate-network.sh
 ./scripts/generate-network.sh
 ```
 
-O script gera os artefatos em `nodes/networkFiles/`. Esses arquivos incluem chaves privadas e não devem ser publicados.
-
-## Subir os Nós
 O script gera os artefatos locais da rede em `nodes/networkFiles/`, copia as chaves para `nodes/node-*/data/`, atualiza o `genesis.json` e cria o `.env` com a chave pública usada como bootnode.
 
 Esses arquivos locais incluem chaves privadas e não devem ser publicados.
@@ -94,12 +91,23 @@ docker compose down
 
 Para remover também dados locais gerados, apague os diretórios dentro de `nodes/*/data` conforme necessário.
 
-## Seguranca
+## Segurança
 
-Este repositório foi preparado para publicar apenas a configuração e os scripts necessários para reproduzir a prova de conceito.
+Este repositório foi preparado para publicar apenas as configurações, os scripts e os resultados necessários para reproduzir a prova de conceito, sem chaves privadas nem estado local da rede.
 
-Não publique chaves privadas, estado local dos nós ou arquivos de ambiente. Esses arquivos são gerados localmente durante a execução da rede e estão listados no `.gitignore`:
+Não publique chaves privadas, estado local dos nós, arquivos de ambiente, dependências instaladas localmente ou logs brutos. Esses arquivos são gerados localmente durante a execução da rede e dos benchmarks e estão listados no `.gitignore`:
 
+- arquivos de ambiente: `.env` e `.env.*` (exceto `.env.example`);
+- chaves dos nós Besu: `nodes/**/data/key` e `nodes/**/data/key.pub`;
+- artefatos gerados da rede: `nodes/networkFiles/` e seus backups;
+- estado de execução dos nós: `nodes/**/data/database/`, `nodes/**/data/caches/`, os arquivos de metadados, `besu.ports` e `besu.networks`;
+- dependências e logs do Caliper: `node_modules/` e `*.log` em `caliper-workspace/`;
+- configuração local do Caliper: `caliper-workspace/networks/besuDocker.json`;
+- dados e estado local da demonstração de verificação: `demo-verificacao/dados/` e `demo-verificacao/rede/nodes/`.
+
+Arquivos `key` são chaves privadas dos nós Besu. Se forem publicados, qualquer pessoa pode usar essas chaves.
+
+O arquivo `besuDocker.json` do Caliper também deve permanecer local quando contiver caminhos absolutos da máquina. Caso uma chave privada de exemplo seja publicada para fins de reprodução acadêmica, ela deve ser explicitamente identificada como chave privada de teste, publicamente conhecida, sem uso em redes reais.
 
 Para reiniciar a rede do zero, pare os containers e gere os arquivos locais novamente:
 
@@ -127,14 +135,4 @@ A pasta `caliper-workspace/` registra a configuração usada para avaliar a fun�
 
 O arquivo local `caliper-workspace/networks/besuDocker.json` não é versionado por conter caminhos absolutos da máquina local e a chave privada de uma conta de teste. Essa chave segue o padrão de contas de exemplo usadas na documentação e tutoriais do Besu/Ethereum para ambientes locais, portanto não representa credencial de produção nem protege ativos reais neste projeto.
 
-Mesmo assim, ela deve ser tratada como chave pública de teste: não deve ser reutilizada em Mainnet, testnets públicas, redes institucionais ou qualquer ambiente com valor real. Para reproduzir o benchmark, crie localmente uma configuração equivalente apontando para `ws://localhost:8556` e para o contrato em `caliper-workspace/networks/contracts/RegistroDeBatches.json`.
-
-## Segurança
-
-Este repositório foi preparado para publicar apenas configurações, scripts e resultados que não contenham chaves privadas ou estado local da rede.
-
-Não publique chaves privadas, estado local dos nós, arquivos de ambiente, dependências instaladas localmente ou logs brutos. Esses arquivos são gerados localmente durante a execução da rede e dos benchmarks e estão listados no `.gitignore`:
-
-Arquivos `key` são chaves privadas dos nós Besu. Se forem publicados, qualquer pessoa pode usar essas chaves.
-
-O arquivo `besuDocker.json` do Caliper também deve permanecer local quando contiver caminhos absolutos da máquina. Caso uma chave privada de exemplo seja publicada para fins de reprodução acadêmica, ela deve ser explicitamente identificada como chave pública de teste, sem uso em redes reais.
+Mesmo assim, ela deve ser tratada como chave privada de teste, publicamente conhecida: não deve ser reutilizada em Mainnet, testnets públicas, redes institucionais ou qualquer ambiente com valor real. Para reproduzir o benchmark, crie localmente uma configuração equivalente apontando para `ws://localhost:8556` e para o contrato em `caliper-workspace/networks/contracts/RegistroDeBatches.json`.

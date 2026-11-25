@@ -25,6 +25,13 @@ nodes/**/data/VERSION_METADATA.json
 nodes/**/data/besu.ports
 nodes/**/data/besu.networks
 
+# Demonstração de verificação: dados reais e estado da instância qbft-demo
+demo-verificacao/dados/
+demo-verificacao/rede/nodes/
+
+# Python
+__pycache__/
+
 # OS/editor noise
 .DS_Store
 .vscode/
